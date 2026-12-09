@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#4b9de5" id="themeColorMeta">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Niko">
+  <meta name="description" content="Niko — Pet Space: личное пространство питомца, здоровье, корма, напоминания и документы.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <title>Niko — личное пространство</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app" id="appShell" data-active-page="home">
+    <!-- Hero Header (Home) -->
+    <header class="hero" id="heroHeader">
+      <div class="hero-orb orb1" aria-hidden="true"></div>
+      <div class="hero-orb orb2" aria-hidden="true"></div>
+
+      <div class="top">
+        <div class="brand">NIKO / PET SPACE</div>
+        <div class="top-actions">
+          <button type="button" class="circle" id="searchBtn" aria-label="Поиск" title="Поиск">🔍</button>
+          <button type="button" class="circle" id="vetCardBtn" aria-label="Вет-карта" title="Экстренная вет-карта">🩺</button>
+          <button type="button" class="circle" id="settingsBtn" aria-label="Настройки" title="Настройки">⚙</button>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <div class="hello">
+          <div class="eyebrow">МОЙ ЛЮБИМЫЙ ХВОСТИК</div>
+          <h1 id="heroTitle">Привет,<br>Нико 🐾</h1>
+          <div class="breed" id="heroBreed">West Highland White Terrier</div>
+          <div class="hero-meta" id="heroMeta"></div>
+          <div class="hero-sub">Всё важное о твоей маленькой большой жизни.</div>
+        </div>
+
+        <div class="hero-photo-wrap">
+          <img id="dogPhoto" class="dog-photo" alt="Фото Нико">
+          <button type="button" class="photo-btn" id="photoBtn">＋ Фото</button>
+          <input id="photoInput" type="file" accept="image/*" hidden>
+        </div>
+      </div>
+    </header>
+
+    <!-- Compact Sub-Page Header (Inner Pages) -->
+    <header class="sub-header" id="subHeader" aria-label="Навигация раздела">
+      <button type="button" class="sub-back" id="subBackBtn">
+        <span aria-hidden="true">‹</span>
+        <span id="subBackLabel">Домой</span>
+      </button>
+      <div class="sub-title" id="subTitle">Раздел</div>
+      <div class="sub-actions" id="subActions"></div>
+    </header>
+
+    <main>
+      <!-- HOME PAGE -->
+      <section id="homePage" class="page active">
+        <div id="installBanner" class="glass install-banner" hidden>
+          <div class="install-icon">📲</div>
+          <div class="install-copy">
+            <b>Открой как приложение iOS</b>
+            <p>В Safari нажми <b>Поделиться</b> (□↑) → <b>«На экран Домой»</b></p>
+          </div>
+          <button type="button" class="install-close" id="dismissInstallBtn" aria-label="Скрыть подсказку">×</button>
+        </div>
+
+        <div class="quickstats">
+          <button type="button" class="stat" data-action="add" data-type="weight">
+            <small>⚖️ Вес</small>
+            <strong id="weightStat">6 кг</strong>
+          </button>
+          <button type="button" class="stat" data-page="health">
+            <small>💉 Здоровье</small>
+            <strong id="vaccineStat">—</strong>
+          </button>
+          <button type="button" class="stat" data-page="wishlist">
+            <small>🧡 В планах</small>
+            <strong id="wishStat">0 покупок</strong>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <h2>Сегодня у Нико</h2>
+          <span class="subtle" id="dailyDateLabel"></span>
+        </div>
+        <div class="glass daily-card">
+          <div class="daily-chips" id="dailyStrip"></div>
+          <div class="daily-footer">
+            <span class="subtle">Последние 7 дней</span>
+            <div class="daily-dots" id="dailyWeekDots"></div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>Важное на сегодня</h2>
+          <div class="head-actions">
+            <button type="button" class="text-link" data-page="reminders">Все →</button>
+            <button type="button" class="action" data-action="add" data-type="reminder">＋ Добавить</button>
+          </div>
+        </div>
+        <div id="homeReminders"></div>
+
+        <div class="section-head">
+          <h2>Пространство Нико</h2>
+          <span class="subtle">все разделы</span>
+        </div>
+        <div class="tiles" id="homeTiles"></div>
+
+        <div class="section-head">
+          <h2>Маленькие заметки</h2>
+          <button type="button" class="action" data-action="edit-notes">✎ Изменить</button>
+        </div>
+        <div class="glass profile-note note-card" id="homeNote" data-action="edit-notes" role="button" tabindex="0"></div>
+      </section>
+
+      <!-- HEALTH PAGE -->
+      <section id="healthPage" class="page">
+        <p class="page-intro">Медицинская история, прививки, обработки от паразитов и динамика веса.</p>
+        <div id="healthAlertBanner"></div>
+        <div id="weightChartCard"></div>
+        <div class="chips-bar" id="healthFilterBar"></div>
+        <div id="healthList"></div>
+        <button type="button" class="add-wide" data-action="add" data-type="health">＋ Добавить запись о здоровье</button>
+      </section>
+
+      <!-- FOOD PAGE -->
+      <section id="foodPage" class="page">
+        <p class="page-intro">Рацион, реакция на корма, суточная норма и ссылки на покупку.</p>
+        <div class="chips-bar" id="foodFilterBar"></div>
+        <div id="foodList"></div>
+        <button type="button" class="add-wide" data-action="add" data-type="food">＋ Добавить корм или лакомство</button>
+      </section>
+
+      <!-- WISHLIST PAGE -->
+      <section id="wishlistPage" class="page">
+        <p class="page-intro">Всё, что нужно купить Нико — от вкусняшек и игрушек до амуниции.</p>
+        <div id="wishSummary"></div>
+        <div class="chips-bar" id="wishFilterBar"></div>
+        <div id="wishlistList"></div>
+        <div id="wishlistDoneWrap"></div>
+        <button type="button" class="add-wide" data-action="add" data-type="wish">＋ Добавить в вишлист</button>
+      </section>
+
+      <!-- REMINDERS PAGE -->
+      <section id="remindersPage" class="page">
+        <p class="page-intro">График обработок, прививок, груминга и важных дел. Можно выгрузить в Календарь iPhone.</p>
+        <div class="presets-wrap" id="reminderPresets"></div>
+        <div id="reminderList"></div>
+        <div id="reminderDoneWrap"></div>
+        <button type="button" class="add-wide" data-action="add" data-type="reminder">＋ Новое напоминание</button>
+      </section>
+
+      <!-- CARE PAGE -->
+      <section id="carePage" class="page">
+        <p class="page-intro">Груминг, купание, стрижка когтей, прогулки и ежедневные наблюдения.</p>
+        <div id="careSummary"></div>
+        <div class="chips-bar" id="careFilterBar"></div>
+        <div id="careList"></div>
+        <button type="button" class="add-wide" data-action="add" data-type="care">＋ Добавить событие ухода</button>
+      </section>
+
+      <!-- DOCS PAGE -->
+      <section id="docsPage" class="page">
+        <p class="page-intro">Ветпаспорт, результаты анализов, родословная и важные сканы.</p>
+        <div id="docsList"></div>
+        <button type="button" class="add-wide" data-action="add" data-type="doc">＋ Добавить документ</button>
+      </section>
+
+      <!-- CUSTOM SECTIONS LIST PAGE -->
+      <section id="sectionsPage" class="page">
+        <p class="page-intro">Создавай свои тематические разделы с любым списком записей внутри.</p>
+        <div id="customList"></div>
+        <button type="button" class="add-wide" data-action="add" data-type="section">＋ Создать свой раздел</button>
+      </section>
+
+      <!-- CUSTOM SECTION DETAIL PAGE -->
+      <section id="sectionDetailPage" class="page">
+        <div id="sectionDetailHeader"></div>
+        <div id="sectionDetailList"></div>
+        <button type="button" class="add-wide" id="sectionDetailAddBtn">＋ Добавить запись в раздел</button>
+      </section>
+
+      <!-- SETTINGS PAGE -->
+      <section id="settingsPage" class="page">
+        <p class="page-intro">Профиль питомца, тема оформления, резервное копирование и установка на iPhone.</p>
+
+        <div id="settingsProfileCard"></div>
+
+        <div class="glass settings-block">
+          <div class="settings-row">
+            <div>
+              <b>Оформление</b>
+              <p class="subtle">Авто подстраивается под тему iPhone</p>
+            </div>
+          </div>
+          <div class="segmented" id="themeControl" role="group" aria-label="Тема оформления">
+            <button type="button" data-theme-val="auto">Авто</button>
+            <button type="button" data-theme-val="light">Светлая</button>
+            <button type="button" data-theme-val="dark">Тёмная</button>
+          </div>
+        </div>
+
+        <div class="glass settings-block" id="storageStatsCard"></div>
+
+        <div class="settings-actions">
+          <button type="button" class="add-wide" id="exportDataBtn">⇩ Экспортировать резервную копию (JSON)</button>
+          <label class="action action-wide" tabindex="0">
+            ⇧ Импортировать резервную копию
+            <input id="importInput" type="file" accept="application/json,.json" hidden>
+          </label>
+          <button type="button" class="action action-wide subtle-btn" id="sampleDataBtn">✨ Загрузить пример данных</button>
+          <button type="button" class="danger action-wide" id="resetDataBtn">🗑 Очистить все данные</button>
+        </div>
+
+        <div class="glass install-guide">
+          <h3>Как установить ярлык на экран iPhone</h3>
+          <ol>
+            <li>Открой этот сайт в браузере <b>Safari</b>.</li>
+            <li>Нажми кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх) на нижней панели.</li>
+            <li>Прокрути ниже и выбери <b>«На экран Домой»</b>.</li>
+            <li>Нажми <b>«Добавить»</b> — появится иконка Нико, и приложение будет открываться в полноэкранном режиме и работать даже офлайн.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Bottom Tab Bar -->
+    <nav class="bottom" aria-label="Основная навигация">
+      <button type="button" class="nav active" data-page="home"><span>⌂</span>Домой</button>
+      <button type="button" class="nav" data-page="health"><span>♡</span>Здоровье</button>
+      <button type="button" class="nav add" id="navAdd" aria-label="Быстро добавить">+</button>
+      <button type="button" class="nav" data-page="food"><span>◉</span>Корма</button>
+      <button type="button" class="nav" data-page="wishlist"><span>▣</span>Вишлист</button>
+    </nav>
+  </div>
+
+  <!-- Quick Add Action Sheet -->
+  <div class="modal-back" id="quickAddBack" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="quickAddTitle">
+      <div class="modal-top">
+        <h3 id="quickAddTitle">Что добавить для Нико?</h3>
+        <button type="button" class="close" data-close-modal="quickAddBack" aria-label="Закрыть">×</button>
+      </div>
+      <div class="quick-grid" id="quickAddGrid"></div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Entry Sheet -->
+  <div class="modal-back" id="modalBack" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-top">
+        <h3 id="modalTitle">Добавить</h3>
+        <button type="button" class="close" data-close-modal="modalBack" aria-label="Закрыть">×</button>
+      </div>
+      <form id="entryForm"></form>
+    </div>
+  </div>
+
+  <!-- Emergency Vet Card Sheet -->
+  <div class="modal-back" id="vetModalBack" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="vetModalTitle">
+      <div class="modal-top">
+        <h3 id="vetModalTitle">Экстренная вет-карта 🩺</h3>
+        <button type="button" class="close" data-close-modal="vetModalBack" aria-label="Закрыть">×</button>
+      </div>
+      <div id="vetModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Global Search Sheet -->
+  <div class="modal-back" id="searchModalBack" aria-hidden="true">
+    <div class="modal modal-tall" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+      <div class="modal-top">
+        <h3 id="searchModalTitle">Поиск по пространству Нико</h3>
+        <button type="button" class="close" data-close-modal="searchModalBack" aria-label="Закрыть">×</button>
+      </div>
+      <input type="search" id="searchInput" class="search-input" placeholder="Прививка, корм, чип, груминг…">
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Sheet -->
+  <div class="modal-back" id="confirmModalBack" aria-hidden="true">
+    <div class="modal modal-compact" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-top">
+        <h3 id="confirmTitle">Подтвердите действие</h3>
+        <button type="button" class="close" data-close-modal="confirmModalBack" aria-label="Закрыть">×</button>
+      </div>
+      <p id="confirmMessage" class="confirm-msg"></p>
+      <div class="confirm-actions">
+        <button type="button" class="action" data-close-modal="confirmModalBack">Отмена</button>
+        <button type="button" class="danger" id="confirmAcceptBtn">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Photo Lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Закрыть просмотр">×</button>
+    <img id="lightboxImg" alt="Просмотр фото">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- Floating Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button type="button" class="toast-undo" id="toastUndoBtn" hidden>Отменить</button>
+  </div>
+
+  <script defer src="./js/storage.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5db4f7"/>
+      <stop offset="55%" stop-color="#4598e4"/>
+      <stop offset="100%" stop-color="#2876cb"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="30%" cy="22%" r="68%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="furGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="72%" stop-color="#f7fbff"/>
+      <stop offset="100%" stop-color="#e5effa"/>
+    </linearGradient>
+    <linearGradient id="earInner" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffbec8"/>
+      <stop offset="100%" stop-color="#f499a9"/>
+    </linearGradient>
+    <linearGradient id="collarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#297ad0"/>
+      <stop offset="100%" stop-color="#1a589f"/>
+    </linearGradient>
+    <linearGradient id="tagGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe57f"/>
+      <stop offset="100%" stop-color="#f5b935"/>
+    </linearGradient>
+    <filter id="softShadow" x="-18%" y="-18%" width="136%" height="142%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#113c70" flood-opacity="0.26"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed opaque iOS squircle-safe canvas -->
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <rect width="512" height="512" fill="url(#topGlow)"/>
+
+  <!-- Subtle glass aura behind Niko -->
+  <circle cx="256" cy="252" r="176" fill="#ffffff" opacity="0.14"/>
+  <circle cx="256" cy="252" r="144" fill="#ffffff" opacity="0.10"/>
+
+  <!-- Westie Portrait centered with safe margin (~14%) -->
+  <g filter="url(#softShadow)">
+    <!-- Shoulders / chest fluff -->
+    <path d="M168 412 C168 352 204 330 256 330 C308 330 344 352 344 412 C344 426 330 434 256 434 C182 434 168 426 168 412 Z" fill="url(#furGrad)"/>
+
+    <!-- Blue collar -->
+    <path d="M188 356 Q256 382 324 356 L332 378 Q256 406 180 378 Z" fill="url(#collarGrad)"/>
+    <path d="M189 357 Q256 381 323 357" fill="none" stroke="#85c4ff" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+
+    <!-- Gold heart/collar tag -->
+    <circle cx="256" cy="389" r="6" fill="#ffe999" stroke="#d5941d" stroke-width="2.5"/>
+    <path d="M256 426 C256 426 235 412 235 399 C235 391 242 386 249 386 C253 386 255 388 256 391 C257 388 259 386 263 386 C270 386 277 391 277 399 C277 412 256 426 256 426 Z" fill="url(#tagGrad)" stroke="#d99a1f" stroke-width="2.5" stroke-linejoin="round"/>
+
+    <!-- Left & right upright Westie ears -->
+    <path d="M150 226 C135 162 146 106 174 100 C198 96 218 144 224 190 Z" fill="url(#furGrad)"/>
+    <path d="M362 226 C377 162 366 106 338 100 C314 96 294 144 288 190 Z" fill="url(#furGrad)"/>
+
+    <!-- Soft pink inner ears -->
+    <path d="M161 208 C153 166 159 124 176 118 C191 114 205 148 210 184 Z" fill="url(#earInner)"/>
+    <path d="M351 208 C359 166 353 124 336 118 C321 114 307 148 302 184 Z" fill="url(#earInner)"/>
+
+    <!-- Fluffy Westie head (classic chrysanthemum / rounded cheek tufts) -->
+    <path d="
+      M 256 146
+      C 296 146, 330 166, 344 198
+      C 365 206, 376 226, 368 246
+      C 378 266, 370 292, 349 304
+      C 340 330, 316 352, 286 360
+      C 272 365, 240 365, 226 360
+      C 196 352, 172 330, 163 304
+      C 142 292, 134 266, 144 246
+      C 136 226, 147 206, 168 198
+      C 182 166, 216 146, 256 146 Z"
+      fill="url(#furGrad)"/>
+
+    <!-- Subtle forehead fluff highlights -->
+    <path d="M222 154 Q236 141 254 149 Q270 139 286 152" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Soft warm blush cheeks -->
+    <ellipse cx="182" cy="284" rx="19" ry="11" fill="#ff9fb2" opacity="0.28"/>
+    <ellipse cx="330" cy="284" rx="19" ry="11" fill="#ff9fb2" opacity="0.28"/>
+
+    <!-- Subtle muzzle cushion -->
+    <ellipse cx="256" cy="296" rx="54" ry="42" fill="#f1f7fd" opacity="0.9"/>
+
+    <!-- Dark glossy button eyes -->
+    <g>
+      <circle cx="209" cy="244" r="15.5" fill="#172436"/>
+      <circle cx="203.5" cy="238" r="5.2" fill="#ffffff"/>
+      <circle cx="214.5" cy="249" r="2.2" fill="#ffffff" opacity="0.7"/>
+
+      <circle cx="303" cy="244" r="15.5" fill="#172436"/>
+      <circle cx="297.5" cy="238" r="5.2" fill="#ffffff"/>
+      <circle cx="308.5" cy="249" r="2.2" fill="#ffffff" opacity="0.7"/>
+    </g>
+
+    <!-- Cute Westie eyebrows fluff -->
+    <path d="M189 221 Q209 213 226 222" fill="none" stroke="#dce8f5" stroke-width="5" stroke-linecap="round"/>
+    <path d="M286 222 Q303 213 323 221" fill="none" stroke="#dce8f5" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Button nose -->
+    <path d="M236 278 C236 266 276 266 276 278 C276 290 264 298 256 298 C248 298 236 290 236 278 Z" fill="#182435"/>
+    <ellipse cx="249" cy="274" rx="7" ry="3.2" fill="#ffffff" opacity="0.34"/>
+
+    <!-- Happy mouth & tiny pink tongue -->
+    <path d="M256 298 L256 310" stroke="#2c3e55" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M235 313 Q246 324 256 310 Q266 324 277 313" fill="none" stroke="#2c3e55" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M248 317 C248 330 264 330 264 317 Z" fill="#ff849c"/>
+  </g>
+</svg>
