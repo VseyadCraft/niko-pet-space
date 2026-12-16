@@ -2057,15 +2057,21 @@
       e.target.value = '';
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          db = await S.importBackup(String(reader.result || ''));
-          applyTheme(db.settings.theme);
-          render();
-          showToast('Резервная копия восстановлена');
-        } catch (err) {
-          showToast(err && err.message ? err.message : 'Ошибка чтения резервной копии');
-        }
+      reader.onload = () => {
+        openConfirm(
+          'Восстановить резервную копию?',
+          'Записи будут заменены данными из выбранного файла. Если восстановление не удастся, текущие записи и фото останутся на месте.',
+          async () => {
+            try {
+              db = await S.importBackup(String(reader.result || ''));
+              applyTheme(db.settings.theme);
+              render();
+              showToast('Резервная копия восстановлена');
+            } catch (err) {
+              showToast(err && err.message ? err.message : 'Ошибка чтения резервной копии');
+            }
+          }
+        );
       };
       reader.readAsText(file);
     };

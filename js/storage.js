@@ -426,13 +426,13 @@
     return base;
   }
 
-  async function migrateFromV1(v1) {
+  async function migrateFromV1(v1, writePhoto = savePhoto) {
     const raw = v1 && typeof v1 === 'object' ? v1 : {};
     const db = normalizeDb(raw);
 
     if (typeof raw.photo === 'string' && raw.photo.startsWith('data:')) {
       const pid = 'profile_photo';
-      await savePhoto(pid, raw.photo);
+      await writePhoto(pid, raw.photo);
       db.profile.photoId = pid;
     }
 
@@ -446,7 +446,7 @@
         if (dst.details) delete dst.details;
         if (typeof src.image === 'string' && src.image.startsWith('data:')) {
           const pid = uid(prefix);
-          await savePhoto(pid, src.image);
+          await writePhoto(pid, src.image);
           dst.photoId = pid;
           delete dst.image;
         }
@@ -550,7 +550,7 @@
       app: 'Niko — Pet Space',
       exportedAt: new Date().toISOString(),
       db,
-      photos: Object.fromEntries(photoCache.entries()),
+      photos: backupPhotos(db),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -563,33 +563,104 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function isBackupObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function* photoSlots(value) {
+    if (!value || typeof value !== 'object') return;
+    if (typeof value.photoId === 'string' && value.photoId) yield value;
+    for (const child of Object.values(value)) yield* photoSlots(child);
+  }
+
+  function backupPhotos(state) {
+    const ids = new Set(Array.from(photoSlots(state), (slot) => slot.photoId));
+    return Object.fromEntries([...ids].filter((id) => photoCache.has(id)).map((id) => [id, photoCache.get(id)]));
+  }
+
+  function stagePhoto(pending, dataUrl) {
+    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+      throw new Error('В копии есть повреждённое фото');
+    }
+    const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? 'import_' + crypto.randomUUID()
+      : uid('import');
+    if (pending.has(id) || photoCache.has(id)) throw new Error('Не удалось подготовить фото');
+    pending.set(id, dataUrl);
+    return id;
+  }
+
+  async function writeImportPhotos(pending, action) {
+    if (!pending.size) return;
+    const db = await openIDB();
+    if (!db) throw new Error('Хранилище фото недоступно');
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error || new Error('Не удалось сохранить фото'));
+      try {
+        const store = tx.objectStore(IDB_STORE);
+        for (const [id, dataUrl] of pending) {
+          if (action === 'add') store.add(dataUrl, id);
+          else store.delete(id);
+        }
+      } catch (error) {
+        try { tx.abort(); } catch { /* transaction already inactive */ }
+        reject(error);
+      }
+    });
+  }
+
   async function importBackup(rawJson) {
     const parsed = JSON.parse(rawJson);
-    if (!parsed || typeof parsed !== 'object') {
-      throw new Error('Неверный формат файла');
-    }
-
-    let nextDb;
-    if (parsed.version === 2 && parsed.db && typeof parsed.db === 'object') {
-      await clearAllPhotos();
-      if (parsed.photos && typeof parsed.photos === 'object') {
-        const entries = Object.entries(parsed.photos);
-        for (const [id, dataUrl] of entries) {
-          if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
-            await savePhoto(id, dataUrl);
-          }
-        }
+    if (!isBackupObject(parsed)) throw new Error('Неверный формат файла');
+    const pending = new Map();
+    const previous = localStorage.getItem(KEY);
+    let next;
+    if (parsed.version === 2) {
+      if ((parsed.app && parsed.app !== 'Niko — Pet Space') ||
+          !isBackupObject(parsed.db) || !isBackupObject(parsed.db.profile) ||
+          (parsed.photos !== undefined && !isBackupObject(parsed.photos))) {
+        throw new Error('Файл не похож на резервную копию Нико');
       }
-      nextDb = normalizeDb(parsed.db);
-    } else if (parsed.profile || parsed.health || parsed.foods || parsed.wishes) {
-      await clearAllPhotos();
-      nextDb = await migrateFromV1(parsed);
+      next = normalizeDb(parsed.db);
+      const renamed = new Map();
+      for (const slot of photoSlots(next)) {
+        const originalId = slot.photoId;
+        if (!renamed.has(originalId)) {
+          const image = parsed.photos && Object.hasOwn(parsed.photos, originalId)
+            ? parsed.photos[originalId]
+            : undefined;
+          renamed.set(originalId, stagePhoto(pending, image));
+        }
+        slot.photoId = renamed.get(originalId);
+      }
+    } else if ((parsed.version === undefined || parsed.version === 1) && (isBackupObject(parsed.profile) || Array.isArray(parsed.health) || Array.isArray(parsed.foods) || Array.isArray(parsed.wishes))) {
+      const renamed = new Map();
+      next = await migrateFromV1(parsed, (id, image) => renamed.set(id, stagePhoto(pending, image)));
+      for (const slot of photoSlots(next)) {
+        if (!renamed.has(slot.photoId)) throw new Error('В копии не найдено прикреплённое фото');
+        slot.photoId = renamed.get(slot.photoId);
+      }
     } else {
       throw new Error('Файл не похож на резервную копию Нико');
     }
 
-    saveDB(nextDb);
-    return nextDb;
+    // Add under fresh IDs. Existing photos and their references remain untouched
+    // even if IndexedDB or the localStorage write fails.
+    await writeImportPhotos(pending, 'add');
+    try {
+      if (localStorage.getItem(KEY) !== previous) {
+        throw new Error('Записи изменились во время восстановления. Попробуй ещё раз.');
+      }
+      const result = saveDB(next);
+      if (!result.ok) throw new Error('Не удалось сохранить копию. Прежние записи не изменены.');
+    } catch (error) {
+      await writeImportPhotos(pending, 'delete').catch(() => {});
+      throw error;
+    }
+    for (const [id, dataUrl] of pending) photoCache.set(id, dataUrl);
+    return next;
   }
 
   function escapeIcsText(str) {
